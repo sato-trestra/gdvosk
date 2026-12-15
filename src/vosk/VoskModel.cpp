@@ -5,6 +5,8 @@
 
 #include <godot_cpp/classes/project_settings.hpp>
 
+#include "../helpers/native_path.h"
+
 using namespace gdvosk;
 using namespace godot;
 
@@ -19,7 +21,7 @@ gdvosk::VoskModel::~VoskModel()
 
 int gdvosk::VoskModel::find_word(const String& word) const
 {
-    return vosk_model_find_word(_model, word.ascii());
+    return vosk_model_find_word(_model, word.utf8().get_data());
 }
 
 Error gdvosk::VoskModel::load(const String& path)
@@ -30,7 +32,7 @@ Error gdvosk::VoskModel::load(const String& path)
         return ERR_FILE_BAD_PATH;
     }
 
-    auto model = vosk_model_new(globalized_path.ascii());
+    auto model = vosk_model_new(to_native_path(globalized_path).c_str());
     if (model == nullptr)
     {
         return ERR_FILE_CORRUPT;

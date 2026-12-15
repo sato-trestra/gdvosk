@@ -56,7 +56,7 @@ Error gdvosk::VoskRecognizer::setup_with_grammar
 
     auto json = JSON::stringify(grammar);
 
-    _recognizer = vosk_recognizer_new_grm(_model->get_ptr(), sample_rate, json.ascii());
+    _recognizer = vosk_recognizer_new_grm(_model->get_ptr(), sample_rate, json.utf8().get_data());
 
     if (_recognizer == nullptr)
     {
@@ -265,7 +265,7 @@ Dictionary gdvosk::VoskRecognizer::get_result()
         return { };
     }
 
-    return parse_json_as_dictionary(result);
+    return parse_json_as_dictionary(String::utf8(result));
 }
 
 Dictionary gdvosk::VoskRecognizer::get_partial_result()
@@ -276,7 +276,7 @@ Dictionary gdvosk::VoskRecognizer::get_partial_result()
         return { };
     }
 
-    return parse_json_as_dictionary(result);
+    return parse_json_as_dictionary(String::utf8(result));
 }
 
 Dictionary gdvosk::VoskRecognizer::get_final_result()
@@ -287,7 +287,7 @@ Dictionary gdvosk::VoskRecognizer::get_final_result()
         return { };
     }
 
-    return parse_json_as_dictionary(result);
+    return parse_json_as_dictionary(String::utf8(result));
 }
 
 Dictionary gdvosk::VoskRecognizer::parse_json_as_dictionary(const String& data)

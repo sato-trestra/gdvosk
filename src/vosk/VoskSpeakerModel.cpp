@@ -6,6 +6,8 @@
 
 #include <godot_cpp/classes/project_settings.hpp>
 
+#include "../helpers/native_path.h"
+
 using namespace gdvosk;
 using namespace godot;
 
@@ -25,7 +27,7 @@ Error VoskSpeakerModel::load(const String& path)
         return ERR_FILE_BAD_PATH;
     }
 
-    auto model = vosk_spk_model_new(globalized_path.ascii());
+    auto model = vosk_spk_model_new(to_native_path(globalized_path).c_str());
     if (model == nullptr)
     {
         return ERR_FILE_CORRUPT;
