@@ -13,11 +13,14 @@ jobs:
       fail-fast: false
       matrix:
         # Kotodama fork: only the Windows x86_64 release library is needed.
+        # godot-cpp must match the engine build: template_debug for the editor and
+        # debug exports, template_release for release exports.
         build_type: ['Release']
+        godot_target: ['template_debug', 'template_release']
         config:
           - { name: 'windows-x86_64', os: ubuntu-24.04, target: windows, toolchain_prefix: x86_64-w64-mingw32 }
 
-    name: ${{ matrix.config.name }} (${{ matrix.build_type }})
+    name: ${{ matrix.config.name }} (${{ matrix.build_type }}, ${{ matrix.godot_target }})
     runs-on: ${{ matrix.config.os }}
 
     steps:
@@ -76,7 +79,7 @@ jobs:
         uses: hendrikmuhs/ccache-action@v1.2
         with:
           max-size: '10G'
-          key: ${{ matrix.config.name }}-${{ matrix.build_type }}
+          key: ${{ matrix.config.name }}-${{ matrix.build_type }}-${{ matrix.godot_target }}
 
       - name: Configure (Linux)
         if: matrix.config.target == 'linux'
@@ -103,6 +106,7 @@ jobs:
           -DTOOLCHAIN_PREFIX=${{ matrix.config.toolchain_prefix }}
           -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/gcc-w64-mingw.cmake
           -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DGODOTCPP_TARGET=${{ matrix.godot_target }}
           --install-prefix ${{ github.workspace }}/install-${{ matrix.build_type }}
           .
 
@@ -175,16 +179,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.config.name }}-${{ github.event.repository.name }}-${{ matrix.build_type }}
+          name: ${{ matrix.config.name }}-${{ github.event.repository.name }}-${{ matrix.build_type }}-${{ matrix.godot_target }}
           path: |
             ${{ github.workspace }}/install-${{ matrix.build_type }}/*
-
-  upload:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Upload merged artifact
-        uses: actions/upload-artifact/merge@v7
-        with:
-          name: ${{ github.event.repository.name }}
-          pattern: '*-${{ github.event.repository.name }}-*'
