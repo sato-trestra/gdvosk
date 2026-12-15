@@ -1,6 +1,7 @@
 name: Main
 
 on:
+  workflow_dispatch:
   push:
     paths-ignore:
       - '.gitignore'
@@ -11,21 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build_type: ['Debug', 'Release']
+        # Kotodama fork: only the Windows x86_64 release library is needed.
+        build_type: ['Release']
         config:
-          - { name: 'macos-universal', os: macos-latest, target: macos }
-          - { name: 'ios-universal', os: macos-latest, target: ios }
-          - { name: 'linux-x86_64', os: ubuntu-24.04, target: linux, toolchain_prefix: x86_64-linux-gnu }
-          - { name: 'linux-x86_32', os: ubuntu-24.04, target: linux, toolchain_prefix: i686-linux-gnu }
-          - { name: 'linux-arm64', os: ubuntu-24.04, target: linux, toolchain_prefix: aarch64-linux-gnu }
-          - { name: 'linux-arm32', os: ubuntu-24.04, target: linux, toolchain_prefix: arm-linux-gnueabihf }
           - { name: 'windows-x86_64', os: ubuntu-24.04, target: windows, toolchain_prefix: x86_64-w64-mingw32 }
-          - { name: 'windows-x86_32', os: ubuntu-24.04, target: windows, toolchain_prefix: i686-w64-mingw32 }
-          - { name: 'android-arm64', os: ubuntu-24.04, target: android, arch: arm64-v8a }
-          - { name: 'android-arm32', os: ubuntu-24.04, target: android, arch: armeabi-v7a }
-          - { name: 'android-x86_32', os: ubuntu-24.04, target: android, arch: x86 }
-          - { name: 'android-x86_64', os: ubuntu-24.04, target: android, arch: x86_64 }
-          - { name: 'web-wasm32', os: ubuntu-24.04, target: web }
 
     name: ${{ matrix.config.name }} (${{ matrix.build_type }})
     runs-on: ${{ matrix.config.os }}
