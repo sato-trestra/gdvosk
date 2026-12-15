@@ -1,5 +1,6 @@
 // Copyright (C) 2024 Jarl Gullberg
 // SPDX-License-Identifier: MIT
+// Modified 2026-12 by sato-trestra (Kotodama fork): UTF-8 strings and native model paths.
 
 #include "VoskRecognizer.h"
 
